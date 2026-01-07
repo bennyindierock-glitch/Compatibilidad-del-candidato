@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluador de Entrevistas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', 'Helvetica Neue', sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            border-bottom: 4px solid #3498db;
+        }
+        
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px;
+            background: #e0e0e0;
+        }
+        
+        .panel {
+            background: white;
+            padding: 30px;
+        }
+        
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.3em;
+            font-weight: 600;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-size: 0.9em;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .skills-section {
+            margin-top: 25px;
+        }
+        
+        .skills-section h3 {
+            color: #34495e;
+            font-size: 1em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .skill-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        
+        .skill-item input {
+            padding: 8px 10px;
+            background: #f8f9fa;
+        }
+        
+        .skill-item select {
+            padding: 8px 10px;
+        }
+        
+        .rating-labels {
+            font-size: 10px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            line-height: 1.5;
+            background: #ecf0f1;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        
+        .btn-container {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .btn-generar {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-generar:hover {
+            background: #2980b9;
+        }
+        
+        .reporte {
+            display: none;
+            padding: 40px;
+            background: white;
+        }
+        
+        .reporte.active {
+            display: block;
+        }
+        
+        .reporte-header {
+            background: linear-gradient(135deg, #1a252f 0%, #2c3e50 50%, #34495e 100%);
+            color: white;
+            padding: 50px 40px;
+            margin: -40px -40px 40px -40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .reporte-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(52, 152, 219, 0.1) 100%);
+        }
+        
+        .reporte-header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .reporte-header h1 {
+            color: white;
+            font-size: 2.4em;
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .reporte-subtitle {
+            font-size: 1.05em;
+            opacity: 0.85;
+            margin-bottom: 35px;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+        
+        .summary-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 0 auto 0;
+            max-width: 950px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+        
+        .summary-item {
+            padding: 18px 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+        }
+        
+        .summary-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+        }
+        
+        .summary-item strong {
+            display: block;
+            color: #3498db;
+            font-size: 0.8em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        
+        .summary-item span {
+            color: #2c3e50;
+            font-size: 1.15em;
+            font-weight: 600;
+            display: block;
+        }
+        
+        .compatibilidad-hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 35px;
+            margin: 45px auto 0;
+            max-width: 1050px;
+            align-items: center;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 28px 25px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border: 1px solid rgba(52, 152, 219, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        .stat-card.center {
+            grid-column: 2;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            transform: scale(1.08);
+            box-shadow: 0 12px 32px rgba(52, 152, 219, 0.35);
+        }
+        
+        .stat-card.center:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 16px 40px rgba(52, 152, 219, 0.45);
+        }
+        
+        .stat-icon {
+            font-size: 2.8em;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+        
+        .stat-value {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 600;
+        }
+        
+        .progress-circle {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: conic-gradient(#ffffff 0deg, #ffffff 180deg, rgba(255,255,255,0.3) 180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 0 auto;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .progress-circle-inner {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+        
+        .compatibilidad-score {
+            font-size: 52px;
+            font-weight: 800;
+            color: white;
+            margin: 0;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        
+        .compatibilidad-label {
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            margin-top: 8px;
+            opacity: 0.95;
+            letter-spacing: 2px;
+        }
+        
+        .comparison-grid {
+            margin-top: 50px;
+        }
+        
+        .radar-section {
+            background: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            margin-bottom: 40px;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .radar-section h3 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 1.5em;
+            font-weight: 700;
+            padding-bottom: 18px;
+            border-bottom: 3px solid #3498db;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.3px;
+        }
+        
+        .radar-section h3::before {
+            content: '';
+            width: 5px;
+            height: 32px;
+            background: linear-gradient(180deg, #3498db, #2ecc71);
+            border-radius: 3px;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+        }
+        
+        .radar-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            position: relative;
+            padding: 20px;
+        }
+        
+        .radar-canvas {
+            max-width: 600px;
+            width: 100%;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.05));
+        }
+        
+        .radar-legend {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 35px;
+            padding: 22px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .radar-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .radar-legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .detailed-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .comparison-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+        
+        .comparison-section:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-section h3 {
+            color: #2c3e50;
+            margin-bottom: 28px;
+            font-size: 1.4em;
+            font-weight: 700;
+            padding-bottom: 18px;
+            border-bottom: 3px solid #3498db;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.3px;
+        }
+        
+        .comparison-section h3::before {
+            content: '';
+            width: 5px;
+            height: 32px;
+            background: linear-gradient(180deg, #3498db, #2ecc71);
+            border-radius: 3px;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+        }
+        
+        .skill-comparison {
+            margin-bottom: 22px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .skill-comparison:hover {
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            transform: translateY(-3px);
+            border-color: #3498db;
+        }
+        
+        .skill-comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.05em;
+        }
+        
+        .skill-match-badge {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+            white-space: nowrap;
+        }
+        
+        .skill-match-badge.partial {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+        }
+        
+        .skill-match-badge.low {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+        }
+        
+        .skill-bars {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        
+        .bar-wrapper {
+            position: relative;
+        }
+        
+        .bar-label {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        .bar-container {
+            background: linear-gradient(90deg, #ecf0f1 0%, #e0e0e0 100%);
+            height: 36px;
+            border-radius: 18px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .bar-fill {
+            height: 100%;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: white;
+            font-weight: 700;
+            position: relative;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            letter-spacing: 0.3px;
+        }
+        
+        .bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, transparent 100%);
+            border-radius: 18px 18px 0 0;
+        }
+        
+        .bar-requerido {
+            background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+        }
+        
+        .bar-candidato {
+            background: linear-gradient(90deg, #2ecc71 0%, #27ae60 100%);
+            box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+        }
+        
+        .section-full {
+            grid-column: 1 / -1;
+        }
+        
+        .btn-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 40px;
+        }
+        
+        .btn-volver, .btn-pdf {
+            border: none;
+            padding: 12px 30px;
+            font-size: 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-volver {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-volver:hover {
+            background: #7f8c8d;
+        }
+        
+        .btn-pdf {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-pdf:hover {
+            background: #c0392b;
+        }
+        
+        .footer-credit {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .btn-actions {
+                display: none;
+            }
+            
+            .reporte {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sistema de Evaluación de Candidatos</h1>
+            <p>Análisis profesional de compatibilidad perfil-candidato</p>
+        </div>
+        
+        <div id="formulario">
+            <div class="content">
+                <!-- Panel Izquierdo: Perfil Requerido -->
+                <div class="panel">
+                    <h2>Perfil Requerido</h2>
+                    
+                    <div class="form-group">
+                        <label>Nombre del Puesto</label>
+                        <input type="text" id="puesto" placeholder="Ej: Desarrollador Full Stack">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Nivel de Vacante</label>
+                        <select id="nivel">
+                            <option value="">Seleccionar...</option>
+                            <option value="Junior">Junior</option>
+                            <option value="Senior">Senior</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Gerente">Gerente</option>
+                            <option value="Director">Director</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Años de Experiencia Requeridos</label>
+                        <input type="number" id="experiencia_req" min="0" max="30" placeholder="Ej: 3">
+                    </div>
+                    
+                    <div class="skills-section">
+                        <h3>Skills Técnicas Requeridas</h3>
+                        <div class="rating-labels">
+                            1: Teórico con potencial | 2: Teórico y experiencia mínima | 3: En proceso | 4: Consolidado | 5: Experto
+                        </div>
+                        <div id="skills_tecnicas_req"></div>
+                    </div>
+                    
+                    <div class="skills-section">
+                        <h3>Skills Soft Requeridas</h3>
+                        <div class="rating-labels">
+                            1: Teórico con potencial | 2: Teórico y experiencia mínima | 3: En proceso | 4: Consolidado | 5: Experto
+                        </div>
+                        <div id="skills_soft_req"></div>
+                    </div>
+                    
+                    <div class="skills-section">
+                        <h3>Idiomas Requeridos</h3>
+                        <div class="rating-labels">
+                            1: Básico | 2: Intermedio | 3: Fluido
+                        </div>
+                        <div id="idiomas_req"></div>
+                    </div>
+                </div>
+                
+                <!-- Panel Derecho: Evaluación del Candidato -->
+                <div class="panel">
+                    <h2>Evaluación del Candidato</h2>
+                    
+                    <div class="form-group">
+                        <label>Nombre del Candidato</label>
+                        <input type="text" id="candidato" placeholder="Ej: Juan Pérez">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Años de Experiencia del Candidato</label>
+                        <input type="number" id="experiencia_cand" min="0" max="30" placeholder="Ej: 5">
+                    </div>
+                    
+                    <div class="skills-section">
+                        <h3>Skills Técnicas del Candidato</h3>
+                        <div class="rating-labels">
+                            1: Teórico con potencial | 2: Teórico y experiencia mínima | 3: En proceso | 4: Consolidado | 5: Experto
+                        </div>
+                        <div id="skills_tecnicas_cand"></div>
+                    </div>
+                    
+                    <div class="skills-section">
+                        <h3>Skills Soft del Candidato</h3>
+                        <div class="rating-labels">
+                            1: Teórico con potencial | 2: Teórico y experiencia mínima | 3: En proceso | 4: Consolidado | 5: Experto
+                        </div>
+                        <div id="skills_soft_cand"></div>
+                    </div>
+                    
+                    <div class="skills-section">
+                        <h3>Idiomas del Candidato</h3>
+                        <div class="rating-labels">
+                            1: Básico | 2: Intermedio | 3: Fluido
+                        </div>
+                        <div id="idiomas_cand"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="btn-container">
+                <button class="btn-generar" onclick="generarReporte()">Generar Reporte de Compatibilidad</button>
+            </div>
+        </div>
+        
+        <div id="reporte" class="reporte"></div>
+    </div>
+    
+    <script>
+        // Generar campos dinámicos con sincronización
+        function crearSkillInputs(containerReqId, containerCandId, count, maxRating, tipo) {
+            const containerReq = document.getElementById(containerReqId);
+            const containerCand = document.getElementById(containerCandId);
+            
+            for (let i = 1; i <= count; i++) {
+                // Contenedor requerido
+                const divReq = document.createElement('div');
+                divReq.className = 'skill-item';
+                divReq.innerHTML = `
+                    <input type="text" placeholder="${tipo} ${i}" data-index="${i}" class="skill-name-req">
+                    <select data-index="${i}">
+                        <option value="0">N/A</option>
+                        ${Array.from({length: maxRating}, (_, j) => `<option value="${j+1}">${j+1}</option>`).join('')}
+                    </select>
+                `;
+                containerReq.appendChild(divReq);
+                
+                // Contenedor candidato
+                const divCand = document.createElement('div');
+                divCand.className = 'skill-item';
+                divCand.innerHTML = `
+                    <input type="text" placeholder="${tipo} ${i}" data-index="${i}" class="skill-name-cand" readonly style="background: #f0f0f0; cursor: not-allowed;">
+                    <select data-index="${i}">
+                        <option value="0">N/A</option>
+                        ${Array.from({length: maxRating}, (_, j) => `<option value="${j+1}">${j+1}</option>`).join('')}
+                    </select>
+                `;
+                containerCand.appendChild(divCand);
+                
+                // Sincronizar nombre cuando cambia en requerido
+                const inputReq = divReq.querySelector('.skill-name-req');
+                const inputCand = divCand.querySelector('.skill-name-cand');
+                
+                inputReq.addEventListener('input', function() {
+                    inputCand.value = this.value;
+                });
+            }
+        }
+        
+        // Inicializar campos
+        crearSkillInputs('skills_tecnicas_req', 'skills_tecnicas_cand', 10, 5, 'Skill Técnica');
+        crearSkillInputs('skills_soft_req', 'skills_soft_cand', 10, 5, 'Skill Soft');
+        crearSkillInputs('idiomas_req', 'idiomas_cand', 3, 3, 'Idioma');
+        
+        function obtenerSkills(containerReq, containerCand) {
+            const reqContainer = document.getElementById(containerReq);
+            const candContainer = document.getElementById(containerCand);
+            const skills = [];
+            
+            const reqInputs = reqContainer.querySelectorAll('input');
+            
+            reqInputs.forEach((input, idx) => {
+                const nombre = input.value.trim();
+                if (nombre) {
+                    const reqSelect = reqContainer.querySelectorAll('select')[idx];
+                    const candSelect = candContainer.querySelectorAll('select')[idx];
+                    
+                    skills.push({
+                        nombre: nombre,
+                        requerido: parseInt(reqSelect.value),
+                        candidato: parseInt(candSelect.value)
+                    });
+                }
+            });
+            
+            return skills;
+        }
+        
+        function calcularCompatibilidad(skillsTecnicas, skillsSoft, idiomas) {
+            let totalPuntos = 0;
+            let puntosObtenidos = 0;
+            
+            skillsTecnicas.forEach(skill => {
+                if (skill.requerido > 0) {
+                    totalPuntos += skill.requerido * 10;
+                    const porcentaje = Math.min((skill.candidato / skill.requerido) * 100, 100);
+                    puntosObtenidos += (skill.requerido * 10) * (porcentaje / 100);
+                }
+            });
+            
+            skillsSoft.forEach(skill => {
+                if (skill.requerido > 0) {
+                    totalPuntos += skill.requerido * 6;
+                    const porcentaje = Math.min((skill.candidato / skill.requerido) * 100, 100);
+                    puntosObtenidos += (skill.requerido * 6) * (porcentaje / 100);
+                }
+            });
+            
+            idiomas.forEach(idioma => {
+                if (idioma.requerido > 0) {
+                    totalPuntos += idioma.requerido * 6.67;
+                    const porcentaje = Math.min((idioma.candidato / idioma.requerido) * 100, 100);
+                    puntosObtenidos += (idioma.requerido * 6.67) * (porcentaje / 100);
+                }
+            });
+            
+            return totalPuntos > 0 ? Math.round((puntosObtenidos / totalPuntos) * 100) : 0;
+        }
+        
+        function generarReporte() {
+            const puesto = document.getElementById('puesto').value;
+            const candidato = document.getElementById('candidato').value;
+            const nivel = document.getElementById('nivel').value;
+            const expReq = document.getElementById('experiencia_req').value;
+            const expCand = document.getElementById('experiencia_cand').value;
+            
+            if (!puesto || !candidato || !nivel) {
+                alert('Por favor completa los campos básicos (Puesto, Candidato y Nivel)');
+                return;
+            }
+            
+            const skillsTecnicas = obtenerSkills('skills_tecnicas_req', 'skills_tecnicas_cand');
+            const skillsSoft = obtenerSkills('skills_soft_req', 'skills_soft_cand');
+            const idiomas = obtenerSkills('idiomas_req', 'idiomas_cand');
+            
+            const compatibilidad = calcularCompatibilidad(skillsTecnicas, skillsSoft, idiomas);
+            
+            const gradoDeg = (compatibilidad / 100) * 360;
+            
+            // Calcular estadísticas adicionales
+            const totalSkills = skillsTecnicas.length + skillsSoft.length + idiomas.length;
+            const skillsMatchCount = [...skillsTecnicas, ...skillsSoft, ...idiomas].filter(s => s.candidato >= s.requerido).length;
+            
+            let html = `
+                <div class="reporte-header">
+                    <div class="reporte-header-content">
+                        <h1>Reporte de Compatibilidad</h1>
+                        <p class="reporte-subtitle">Análisis detallado del perfil del candidato vs. requisitos del puesto</p>
+                        
+                        <div class="summary-box">
+                            <div class="summary-item">
+                                <strong>Puesto</strong>
+                                <span>${puesto}</span>
+                            </div>
+                            <div class="summary-item">
+                                <strong>Candidato</strong>
+                                <span>${candidato}</span>
+                            </div>
+                            <div class="summary-item">
+                                <strong>Nivel</strong>
+                                <span>${nivel}</span>
+                            </div>
+                            <div class="summary-item">
+                                <strong>Experiencia</strong>
+                                <span>${expCand} / ${expReq} años</span>
+                            </div>
+                        </div>
+                        
+                        <div class="compatibilidad-hero">
+                            <div class="stat-card">
+                                <div class="stat-icon">📋</div>
+                                <div class="stat-value" style="color: #3498db;">${totalSkills}</div>
+                                <div class="stat-label" style="color: #7f8c8d;">Evaluadas</div>
+                            </div>
+                            
+                            <div class="stat-card center">
+                                <div class="progress-circle" style="background: conic-gradient(#ffffff ${gradoDeg}deg, rgba(255,255,255,0.3) ${gradoDeg}deg);">
+                                    <div class="progress-circle-inner">
+                                        <div class="compatibilidad-score">${compatibilidad}<span style="font-size: 30px;">%</span></div>
+                                        <div class="compatibilidad-label">MATCH</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">✓</div>
+                                <div class="stat-value" style="color: #2ecc71;">${skillsMatchCount}</div>
+                                <div class="stat-label" style="color: #7f8c8d;">Cumplidas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="radar-section">
+                    <h3>Análisis Comparativo General</h3>
+                    <div class="radar-container">
+                        <canvas id="radarChart" class="radar-canvas"></canvas>
+                    </div>
+                    <div class="radar-legend">
+                        <div class="radar-legend-item">
+                            <div class="radar-legend-color" style="background: rgba(52, 152, 219, 0.7); border: 2px solid #3498db;"></div>
+                            <span>Perfil Requerido</span>
+                        </div>
+                        <div class="radar-legend-item">
+                            <div class="radar-legend-color" style="background: rgba(46, 204, 113, 0.7); border: 2px solid #2ecc71;"></div>
+                            <span>Candidato</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detailed-comparison">
+            `;
+            
+            // Skills Técnicas
+            if (skillsTecnicas.length > 0) {
+                html += `
+                    <div class="comparison-section">
+                        <h3>Skills Técnicas</h3>
+                `;
+                skillsTecnicas.forEach(skill => {
+                    const widthReq = (skill.requerido / 5) * 100;
+                    const widthCand = (skill.candidato / 5) * 100;
+                    const matchPercent = skill.requerido > 0 ? Math.round((skill.candidato / skill.requerido) * 100) : 0;
+                    let badgeClass = 'low';
+                    let badgeText = matchPercent + '% Match';
+                    if (matchPercent >= 100) {
+                        badgeClass = '';
+                        badgeText = '✓ ' + matchPercent + '% Match';
+                    } else if (matchPercent >= 60) {
+                        badgeClass = 'partial';
+                    }
+                    
+                    html += `
+                        <div class="skill-comparison">
+                            <div class="skill-comparison-header">
+                                <span>${skill.nombre}</span>
+                                <span class="skill-match-badge ${badgeClass}">${badgeText}</span>
+                            </div>
+                            <div class="skill-bars">
+                                <div class="bar-wrapper">
+                                    <div class="bar-label">Requerido</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill bar-requerido" style="width: ${widthReq}%">${skill.requerido}</div>
+                                    </div>
+                                </div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-label">Candidato</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill bar-candidato" style="width: ${widthCand}%">${skill.candidato}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+            
+            // Skills Soft
+            if (skillsSoft.length > 0) {
+                html += `
+                    <div class="comparison-section">
+                        <h3>Skills Soft</h3>
+                `;
+                skillsSoft.forEach(skill => {
+                    const widthReq = (skill.requerido / 5) * 100;
+                    const widthCand = (skill.candidato / 5) * 100;
+                    const matchPercent = skill.requerido > 0 ? Math.round((skill.candidato / skill.requerido) * 100) : 0;
+                    let badgeClass = 'low';
+                    let badgeText = matchPercent + '% Match';
+                    if (matchPercent >= 100) {
+                        badgeClass = '';
+                        badgeText = '✓ ' + matchPercent + '% Match';
+                    } else if (matchPercent >= 60) {
+                        badgeClass = 'partial';
+                    }
+                    
+                    html += `
+                        <div class="skill-comparison">
+                            <div class="skill-comparison-header">
+                                <span>${skill.nombre}</span>
+                                <span class="skill-match-badge ${badgeClass}">${badgeText}</span>
+                            </div>
+                            <div class="skill-bars">
+                                <div class="bar-wrapper">
+                                    <div class="bar-label">Requerido</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill bar-requerido" style="width: ${widthReq}%">${skill.requerido}</div>
+                                    </div>
+                                </div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-label">Candidato</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill bar-candidato" style="width: ${widthCand}%">${skill.candidato}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+            
+            html += `</div>`;
+            
+            // Idiomas
+            if (idiomas.length > 0) {
+                html += `
+                    <div class="comparison-section section-full" style="margin-top: 30px;">
+                        <h3>Idiomas</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+                `;
+                idiomas.forEach(idioma => {
+                    const widthReq = (idioma.requerido / 3) * 100;
+                    const widthCand = (idioma.candidato / 3) * 100;
+                    
+                    // Mapear niveles a texto
+                    const nivelesTexto = ['', 'Básico', 'Intermedio', 'Fluido'];
+                    const nivelReq = nivelesTexto[idioma.requerido] || 'N/A';
+                    const nivelCand = nivelesTexto[idioma.candidato] || 'N/A';
+                    
+                    html += `
+                        <div class="skill-comparison">
+                            <div class="skill-comparison-header">
+                                <span>${idioma.nombre}</span>
+                            </div>
+                            <div class="skill-bars">
+                                <div class="bar-wrapper">
+                                    <div class="bar-label">Nivel Requerido</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill bar-requerido" style="width: ${widthReq}%">${nivelReq}</div>
+                                    </div>
+                                </div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-label">Nivel Candidato</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill bar-candidato" style="width: ${widthCand}%">${nivelCand}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+            }
+            
+            html += `
+                <div class="btn-actions">
+                    <button class="btn-volver" onclick="volverFormulario()">← Volver al Formulario</button>
+                    <button class="btn-pdf" onclick="imprimirPDF()">📄 Descargar PDF</button>
+                </div>
+                
+                <div class="footer-credit">
+                    Made by V. Flores
+                </div>
+            `;
+            
+            document.getElementById('reporte').innerHTML = html;
+            document.getElementById('formulario').style.display = 'none';
+            document.getElementById('reporte').classList.add('active');
+            
+            // Crear gráfico de radar
+            setTimeout(() => {
+                crearGraficoRadar(skillsTecnicas, skillsSoft, idiomas);
+            }, 100);
+        }
+        
+        function crearGraficoRadar(skillsTecnicas, skillsSoft, idiomas) {
+            const canvas = document.getElementById('radarChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.offsetWidth;
+            const height = Math.min(width, 500);
+            canvas.width = width;
+            canvas.height = height;
+            
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(width, height) * 0.35;
+            
+            // Preparar datos - combinar todas las skills
+            const allSkills = [
+                ...skillsTecnicas.map(s => ({...s, categoria: 'Técnica'})),
+                ...skillsSoft.map(s => ({...s, categoria: 'Soft'})),
+                ...idiomas.map(s => ({...s, categoria: 'Idioma', maxValue: 3}))
+            ];
+            
+            if (allSkills.length === 0) return;
+            
+            const numPoints = allSkills.length;
+            const angleStep = (Math.PI * 2) / numPoints;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar círculos de fondo (niveles)
+            const levels = 5;
+            for (let i = levels; i > 0; i--) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, (radius * i) / levels, 0, Math.PI * 2);
+                ctx.strokeStyle = i === levels ? '#bdc3c7' : '#ecf0f1';
+                ctx.lineWidth = i === levels ? 2 : 1;
+                ctx.stroke();
+                
+                // Etiquetas de nivel
+                if (i === levels || i === levels / 2 || i === 1) {
+                    ctx.fillStyle = '#7f8c8d';
+                    ctx.font = '11px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(i.toString(), centerX + 5, centerY - (radius * i) / levels - 5);
+                }
+            }
+            
+            // Dibujar líneas radiales y etiquetas
+            ctx.strokeStyle = '#ecf0f1';
+            ctx.lineWidth = 1;
+            
+            allSkills.forEach((skill, index) => {
+                const angle = angleStep * index - Math.PI / 2;
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+                
+                // Línea radial
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                
+                // Etiqueta
+                const labelDistance = radius + 40;
+                const labelX = centerX + Math.cos(angle) * labelDistance;
+                const labelY = centerY + Math.sin(angle) * labelDistance;
+                
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 11px Arial';
+                ctx.textAlign = angle > Math.PI / 2 && angle < (3 * Math.PI) / 2 ? 'right' : 'left';
+                ctx.textBaseline = 'middle';
+                
+                // Nombre de la skill (truncar si es muy largo)
+                let skillName = skill.nombre;
+                if (skillName.length > 15) {
+                    skillName = skillName.substring(0, 13) + '...';
+                }
+                ctx.fillText(skillName, labelX, labelY);
+            });
+            
+            // Dibujar polígono del perfil requerido
+            ctx.beginPath();
+            allSkills.forEach((skill, index) => {
+                const angle = angleStep * index - Math.PI / 2;
+                const maxValue = skill.maxValue || 5;
+                const value = skill.requerido;
+                const distance = (value / maxValue) * radius;
+                const x = centerX + Math.cos(angle) * distance;
+                const y = centerY + Math.sin(angle) * distance;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(52, 152, 219, 0.3)';
+            ctx.fill();
+            ctx.strokeStyle = '#3498db';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Dibujar puntos del perfil requerido
+            allSkills.forEach((skill, index) => {
+                const angle = angleStep * index - Math.PI / 2;
+                const maxValue = skill.maxValue || 5;
+                const value = skill.requerido;
+                const distance = (value / maxValue) * radius;
+                const x = centerX + Math.cos(angle) * distance;
+                const y = centerY + Math.sin(angle) * distance;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#3498db';
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+            
+            // Dibujar polígono del candidato
+            ctx.beginPath();
+            allSkills.forEach((skill, index) => {
+                const angle = angleStep * index - Math.PI / 2;
+                const maxValue = skill.maxValue || 5;
+                const value = skill.candidato;
+                const distance = (value / maxValue) * radius;
+                const x = centerX + Math.cos(angle) * distance;
+                const y = centerY + Math.sin(angle) * distance;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(46, 204, 113, 0.3)';
+            ctx.fill();
+            ctx.strokeStyle = '#2ecc71';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Dibujar puntos del candidato
+            allSkills.forEach((skill, index) => {
+                const angle = angleStep * index - Math.PI / 2;
+                const maxValue = skill.maxValue || 5;
+                const value = skill.candidato;
+                const distance = (value / maxValue) * radius;
+                const x = centerX + Math.cos(angle) * distance;
+                const y = centerY + Math.sin(angle) * distance;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#2ecc71';
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+        }
+        
+        function volverFormulario() {
+            document.getElementById('formulario').style.display = 'block';
+            document.getElementById('reporte').classList.remove('active');
+        }
+        
+        function imprimirPDF() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
